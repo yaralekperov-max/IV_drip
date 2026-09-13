@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Topbar, DatePill, Panel, AdminBadge, SmallButton } from "@/components/admin/ui";
+import { Topbar, DatePill, Panel, AdminBadge, SmallButton, MobileCard } from "@/components/admin/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useAdminState } from "@/components/admin/AdminState";
 import { cn } from "@/lib/utils/cn";
@@ -55,7 +55,42 @@ export default function AnalysesPage() {
     <>
       <Topbar title="Анализы" accent="на проверке" actions={<DatePill>2 ждут подтверждения</DatePill>} />
 
-      <Panel className="overflow-x-auto p-0">
+      {/* Телефон: карточки — кнопка «Проверить» всегда на экране */}
+      <div className="space-y-3 md:hidden">
+        {rows.map((r) => (
+          <MobileCard
+            key={r.id}
+            title={r.name}
+            subtitle={r.tag}
+            badge={
+              r.confirmed ? (
+                <AdminBadge status="done">подтверждено</AdminBadge>
+              ) : (
+                <AdminBadge status="pending">ждёт проверки</AdminBadge>
+              )
+            }
+            rows={[
+              { k: "Загружено", v: r.uploaded },
+              { k: "Лаборатория", v: r.lab },
+              { k: "Показателей", v: r.count },
+            ]}
+            action={
+              r.confirmed ? (
+                <SmallButton className="w-full py-2.5" onClick={() => toast.show("Уже подтверждено")}>
+                  Открыть
+                </SmallButton>
+              ) : (
+                <SmallButton gold className="w-full py-2.5" onClick={() => setActive(r)}>
+                  Проверить
+                </SmallButton>
+              )
+            }
+          />
+        ))}
+      </div>
+
+      {/* Планшет и десктоп: таблица */}
+      <Panel className="hidden overflow-x-auto p-0 md:block">
         <table className="w-full border-collapse">
           <thead>
             <tr>

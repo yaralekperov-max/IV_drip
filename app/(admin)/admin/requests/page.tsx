@@ -1,6 +1,6 @@
 "use client";
 
-import { Topbar, DatePill, Panel, AdminBadge, SmallButton } from "@/components/admin/ui";
+import { Topbar, DatePill, Panel, AdminBadge, SmallButton, MobileCard } from "@/components/admin/ui";
 import type { AdminStatus } from "@/components/admin/ui";
 import { useToast } from "@/components/ui/Toast";
 
@@ -41,7 +41,37 @@ export default function RequestsPage() {
           </>
         }
       />
-      <Panel className="overflow-x-auto p-0">
+      {/* Телефон: карточки — все действия помещаются на экран */}
+      <div className="space-y-3 md:hidden">
+        {ROWS.map((r, i) => (
+          <MobileCard
+            key={i}
+            title={r.name}
+            subtitle={r.contact}
+            badge={<AdminBadge status={r.status}>{r.label}</AdminBadge>}
+            rows={[
+              { k: "Программа", v: r.program },
+              { k: "Когда", v: r.when },
+              { k: "Район", v: r.district },
+              { k: "Бригада", v: r.brigade },
+            ]}
+            action={
+              r.assign ? (
+                <SmallButton gold className="w-full py-2.5" onClick={() => toast.show("Бригада назначена")}>
+                  Назначить
+                </SmallButton>
+              ) : (
+                <SmallButton className="w-full py-2.5" onClick={() => toast.show("Открыта карточка визита")}>
+                  Открыть
+                </SmallButton>
+              )
+            }
+          />
+        ))}
+      </div>
+
+      {/* Планшет и десктоп: таблица */}
+      <Panel className="hidden overflow-x-auto p-0 md:block">
         <table className="w-full border-collapse">
           <thead>
             <tr>

@@ -126,6 +126,45 @@ export function AdminBadge({
   );
 }
 
+/**
+ * Карточка записи для узких экранов — заменяет строку таблицы на телефоне,
+ * чтобы статус и кнопка действия не уезжали в горизонтальный скролл.
+ */
+export function MobileCard({
+  title,
+  subtitle,
+  badge,
+  rows,
+  action,
+}: {
+  title: string;
+  subtitle?: string;
+  badge?: React.ReactNode;
+  rows: { k: string; v: React.ReactNode }[];
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-xl border border-line-soft bg-bg-2 p-4">
+      <div className="mb-2.5 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-[14px] font-medium text-ink">{title}</div>
+          {subtitle && <div className="text-[12px] text-ink-dim">{subtitle}</div>}
+        </div>
+        {badge}
+      </div>
+      <dl className="space-y-1.5">
+        {rows.map((r) => (
+          <div key={r.k} className="flex justify-between gap-3 text-[13px]">
+            <dt className="flex-shrink-0 text-ink-dim">{r.k}</dt>
+            <dd className="text-right text-ink">{r.v}</dd>
+          </div>
+        ))}
+      </dl>
+      {action && <div className="mt-3.5">{action}</div>}
+    </div>
+  );
+}
+
 /** Маленькие кнопки в таблицах. */
 export function SmallButton({
   gold,
