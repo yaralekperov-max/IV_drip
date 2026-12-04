@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Topbar, DatePill, Panel, AdminBadge, SmallButton, MobileCard } from "@/components/admin/ui";
 import type { AdminStatus } from "@/components/admin/ui";
 import { useToast } from "@/components/ui/Toast";
+import { downloadCsv } from "@/lib/utils/csv";
 
 type Req = {
   name: string;
@@ -69,6 +70,23 @@ export default function RequestsPage() {
             <DatePill>
               Найдено: <b className="text-ink">{filtered.length}</b>
             </DatePill>
+            <SmallButton
+              disabled={filtered.length === 0}
+              onClick={() => {
+                downloadCsv("vena-zayavki", filtered, [
+                  { header: "Клиент", value: (r) => r.name },
+                  { header: "Контакт", value: (r) => r.contact },
+                  { header: "Программа", value: (r) => r.program },
+                  { header: "Дата и время", value: (r) => r.when },
+                  { header: "Район", value: (r) => r.district },
+                  { header: "Статус", value: (r) => r.label },
+                  { header: "Бригада", value: (r) => r.brigade },
+                ]);
+                toast.show(`Выгружено заявок: ${filtered.length}`);
+              }}
+            >
+              ↓ CSV
+            </SmallButton>
           </>
         }
       />

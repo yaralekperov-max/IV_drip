@@ -18,6 +18,7 @@ const NAV: { href: string; icon: string; label: string; badge?: number }[] = [
   { href: "/portal/payments", icon: "₽", label: "Платежи" },
   { href: "/portal/documents", icon: "▤", label: "Документы" },
   { href: "/portal/bonuses", icon: "★", label: "Бонусы" },
+  { href: "/portal/family", icon: "⚭", label: "Семья" },
   { href: "/portal/support", icon: "☎", label: "Поддержка" },
   { href: "/portal/profile", icon: "⚙", label: "Профиль" },
 ];
