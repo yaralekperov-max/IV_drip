@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useToast } from "@/components/ui/Toast";
 import { PCard, CardHead, Row, ScreenHeader, PLink } from "@/components/portal/ui";
 
@@ -19,7 +20,15 @@ export default function DocumentsPage() {
       </PCard>
       <PCard>
         <CardHead title="Медицинские выписки" />
-        <DocRow title="Выписка по анализам — июнь" sub="динамика витамин D, ферритин, B12" action={<PLink onClick={pdf}>PDF</PLink>} />
+        <DocRow
+          title="Выписка по анализам — динамика"
+          sub="витамин D, ферритин, B12 · с заключением врача"
+          action={
+            <Link href="/portal/documents/extract">
+              <PLink>Открыть</PLink>
+            </Link>
+          }
+        />
         <DocRow title="Заключение врача по курсу" sub="Соколова Е. А. · 14 июня" action={<PLink onClick={pdf}>PDF</PLink>} />
       </PCard>
     </>

@@ -13,6 +13,8 @@ import {
   EmptyState,
   PLink,
 } from "@/components/portal/ui";
+import { ReviewModal, Stars } from "@/components/portal/ReviewModal";
+import { PAST_VISITS, type PastVisit } from "@/lib/content/visits";
 
 function RowDate({ d, m }: { d: string; m: string }) {
   return (
@@ -27,6 +29,8 @@ export default function VisitsPage() {
   const { state } = usePortalState();
   const toast = useToast();
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [past, setPast] = useState<PastVisit[]>(PAST_VISITS);
+  const [reviewFor, setReviewFor] = useState<PastVisit | null>(null);
 
   if (state === "new") {
     return (
@@ -89,22 +93,54 @@ export default function VisitsPage() {
 
       <PCard>
         <CardHead title="История" />
-        {[
-          { d: "14", m: "июн", t: "Энергия+ · визит 3/4", p: "Дома · Ольга · 60 мин", s: "done" as const, l: "выполнен" },
-          { d: "07", m: "июн", t: "Энергия+ · визит 2/4", p: "Офис · Ольга · 55 мин", s: "done" as const, l: "выполнен" },
-          { d: "31", m: "мая", t: "Энергия+ · визит 1/4", p: "Дома · Ольга · 60 мин", s: "done" as const, l: "выполнен" },
-          { d: "12", m: "мая", t: "Детокс · разовый", p: "Дома · Иванов · отменён клиентом", s: "cancel" as const, l: "отменён" },
-        ].map((v, i) => (
-          <Row key={i}>
-            <RowDate d={v.d} m={v.m} />
-            <div className="flex-grow">
-              <h4 className="text-[14px] font-medium text-ink">{v.t}</h4>
-              <p className="text-[12.5px] text-ink-dim">{v.p}</p>
+        {past.map((v) => (
+          <Row key={v.id}>
+            <RowDate d={v.day} m={v.month} />
+            <div className="min-w-0 flex-grow">
+              <h4 className="text-[14px] font-medium text-ink">{v.title}</h4>
+              <p className="text-[12.5px] text-ink-dim">{v.details}</p>
+              {v.rating && (
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  <Stars value={v.rating} size={13} />
+                  {v.reviewText && (
+                    <span className="text-[12px] italic text-ink-dim">«{v.reviewText}»</span>
+                  )}
+                </div>
+              )}
             </div>
-            <StatusBadge status={v.s}>{v.l}</StatusBadge>
+            <div className="flex flex-col items-end gap-2">
+              <StatusBadge status={v.status}>{v.statusLabel}</StatusBadge>
+              {v.status === "done" && !v.rating && (
+                <PLink onClick={() => setReviewFor(v)}>Оценить визит</PLink>
+              )}
+            </div>
           </Row>
         ))}
       </PCard>
+
+      {reviewFor && (
+        <ReviewModal
+          visitTitle={reviewFor.title}
+          nurse={reviewFor.nurse}
+          onClose={() => setReviewFor(null)}
+          onSubmit={async (rating, text) => {
+            try {
+              await fetch("/api/reviews", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ visitId: reviewFor.id, rating, text: text || undefined }),
+              });
+            } catch {
+              // Демо: не блокируем подтверждение из-за сети.
+            }
+            setPast((prev) =>
+              prev.map((x) => (x.id === reviewFor.id ? { ...x, rating, reviewText: text } : x)),
+            );
+            setReviewFor(null);
+            toast.show("Спасибо! Оценка отправлена");
+          }}
+        />
+      )}
 
       {cancelOpen && (
         <div

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { Topbar, DatePill, Panel, AdminBadge, SmallButton, MobileCard } from "@/components/admin/ui";
 import type { AdminStatus } from "@/components/admin/ui";
 import { useToast } from "@/components/ui/Toast";
@@ -26,6 +27,20 @@ const ROWS: Req[] = [
 
 export default function RequestsPage() {
   const toast = useToast();
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<"all" | AdminStatus>("all");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return ROWS.filter((r) => {
+      if (status !== "all" && r.status !== status) return false;
+      if (!q) return true;
+      return [r.name, r.contact, r.program, r.district, r.brigade]
+        .join(" ")
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [query, status]);
 
   return (
     <>
@@ -34,16 +49,40 @@ export default function RequestsPage() {
         actions={
           <>
             <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
               placeholder="Поиск по клиенту…"
-              className="w-[220px] rounded-[10px] border border-line-soft bg-panel px-4 py-2 text-[13px] text-ink outline-none placeholder:text-ink-dim focus:border-gold"
+              aria-label="Поиск по заявкам"
+              className="w-[180px] rounded-[10px] border border-line-soft bg-panel px-4 py-2 text-[13px] text-ink outline-none placeholder:text-ink-dim focus:border-gold sm:w-[220px]"
             />
-            <DatePill>Все статусы</DatePill>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value as "all" | AdminStatus)}
+              aria-label="Фильтр по статусу"
+              className="cursor-pointer rounded-[10px] border border-line-soft bg-panel px-3 py-2 text-[13px] text-ink-muted outline-none focus:border-gold"
+            >
+              <option value="all">Все статусы</option>
+              <option value="new">Новые</option>
+              <option value="confirmed">Подтверждённые</option>
+              <option value="assigned">В пути</option>
+            </select>
+            <DatePill>
+              Найдено: <b className="text-ink">{filtered.length}</b>
+            </DatePill>
           </>
         }
       />
+
+      {filtered.length === 0 && (
+        <Panel className="py-12 text-center">
+          <p className="text-[14px] text-ink-muted">Ничего не найдено</p>
+          <p className="mt-1 text-[12.5px] text-ink-dim">Измените запрос или сбросьте фильтр статуса.</p>
+        </Panel>
+      )}
+
       {/* Телефон: карточки — все действия помещаются на экран */}
       <div className="space-y-3 md:hidden">
-        {ROWS.map((r, i) => (
+        {filtered.map((r, i) => (
           <MobileCard
             key={i}
             title={r.name}
@@ -86,7 +125,7 @@ export default function RequestsPage() {
             </tr>
           </thead>
           <tbody>
-            {ROWS.map((r, i) => (
+            {filtered.map((r, i) => (
               <tr key={i} className="transition-colors last:[&>td]:border-none hover:bg-[rgba(201,168,106,0.03)]">
                 <td className="border-b border-line-soft px-3.5 py-3.5 text-[13.5px]">
                   <span className="font-medium text-ink">{r.name}</span>

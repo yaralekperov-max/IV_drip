@@ -67,3 +67,64 @@
     }
   }
 }
+
+/* ─────────────────────────────────────────────────────────────
+   Печать медицинской выписки.
+   Приложение тёмное, а выписка должна печататься на белом,
+   поэтому для печати переводим её в светлую схему.
+   ───────────────────────────────────────────────────────────── */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet,
+  .print-sheet * {
+    background: transparent !important;
+    color: #111 !important;
+    box-shadow: none !important;
+  }
+  .print-sheet {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .print-sheet .print-rule,
+  .print-sheet table,
+  .print-sheet th,
+  .print-sheet td {
+    border-color: #bbb !important;
+  }
+  .print-sheet .print-muted {
+    color: #555 !important;
+  }
+  .print-sheet .print-accent {
+    color: #8a6d2f !important;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+}
+
+/* При печати любого экрана ЛК/админки убираем навигацию:
+   в документ должно попадать только содержимое. */
+@media print {
+  /* фоновое свечение приложения не должно попадать в документ */
+  .ambient::before {
+    display: none !important;
+  }
+  aside {
+    display: none !important;
+  }
+  main {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+}
