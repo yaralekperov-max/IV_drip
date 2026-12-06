@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Reveal } from "./Reveal";
 import { Accent } from "./SectionHeading";
 
@@ -54,6 +55,17 @@ export function SafetySection() {
                 <p className="text-[14.5px] font-light leading-relaxed text-ink-muted">{c.text}</p>
               </div>
             ))}
+          </div>
+        </Reveal>
+        <Reveal>
+          <div className="mt-10 text-center">
+            <Link
+              href="/medical"
+              className="inline-flex items-center gap-2 rounded-full border border-gold px-7 py-3.5 text-[14px] text-gold transition-colors hover:bg-gold hover:text-bg"
+            >
+              Врачи, лицензия и протоколы
+              <span>→</span>
+            </Link>
           </div>
         </Reveal>
       </div>

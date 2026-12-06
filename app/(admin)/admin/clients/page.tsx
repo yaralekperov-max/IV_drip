@@ -1,8 +1,10 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { Topbar, DatePill, Panel, AdminBadge, SmallButton, MobileCard } from "@/components/admin/ui";
 import type { AdminStatus } from "@/components/admin/ui";
 import { useToast } from "@/components/ui/Toast";
+import { downloadCsv } from "@/lib/utils/csv";
 
 type Client = {
   name: string;
@@ -24,6 +26,17 @@ const ROWS: Client[] = [
 
 export default function ClientsPage() {
   const toast = useToast();
+  const [query, setQuery] = useState("");
+  const [segment, setSegment] = useState<"all" | string>("all");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return ROWS.filter((c) => {
+      if (segment !== "all" && c.statusLabel !== segment) return false;
+      if (!q) return true;
+      return [c.name, c.since, c.plan].join(" ").toLowerCase().includes(q);
+    });
+  }, [query, segment]);
 
   return (
     <>
@@ -32,16 +45,56 @@ export default function ClientsPage() {
         actions={
           <>
             <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
               placeholder="Поиск…"
-              className="w-[220px] rounded-[10px] border border-line-soft bg-panel px-4 py-2 text-[13px] text-ink outline-none placeholder:text-ink-dim focus:border-gold"
+              aria-label="Поиск по клиентам"
+              className="w-[180px] rounded-[10px] border border-line-soft bg-panel px-4 py-2 text-[13px] text-ink outline-none placeholder:text-ink-dim focus:border-gold sm:w-[220px]"
             />
-            <DatePill>Всего 124</DatePill>
+            <select
+              value={segment}
+              onChange={(e) => setSegment(e.target.value)}
+              aria-label="Фильтр по сегменту"
+              className="cursor-pointer rounded-[10px] border border-line-soft bg-panel px-3 py-2 text-[13px] text-ink-muted outline-none focus:border-gold"
+            >
+              <option value="all">Все сегменты</option>
+              <option value="Gold">Gold</option>
+              <option value="Абонемент">Абонемент</option>
+              <option value="Новый">Новые</option>
+            </select>
+            <DatePill>
+              Найдено: <b className="text-ink">{filtered.length}</b>
+            </DatePill>
+            <SmallButton
+              disabled={filtered.length === 0}
+              onClick={() => {
+                downloadCsv("vena-klienty", filtered, [
+                  { header: "Клиент", value: (c) => c.name },
+                  { header: "С нами", value: (c) => c.since },
+                  { header: "Статус", value: (c) => c.statusLabel },
+                  { header: "Курс / абонемент", value: (c) => c.plan },
+                  { header: "Последний визит", value: (c) => c.last },
+                  { header: "Визитов всего", value: (c) => c.total },
+                ]);
+                toast.show(`Выгружено клиентов: ${filtered.length}`);
+              }}
+            >
+              ↓ CSV
+            </SmallButton>
           </>
         }
       />
+
+      {filtered.length === 0 && (
+        <Panel className="py-12 text-center">
+          <p className="text-[14px] text-ink-muted">Ничего не найдено</p>
+          <p className="mt-1 text-[12.5px] text-ink-dim">Измените запрос или сбросьте фильтр сегмента.</p>
+        </Panel>
+      )}
+
       {/* Телефон: карточки */}
       <div className="space-y-3 md:hidden">
-        {ROWS.map((c, i) => (
+        {filtered.map((c, i) => (
           <MobileCard
             key={i}
             title={c.name}
@@ -77,7 +130,7 @@ export default function ClientsPage() {
             </tr>
           </thead>
           <tbody>
-            {ROWS.map((c, i) => (
+            {filtered.map((c, i) => (
               <tr key={i} className="transition-colors last:[&>td]:border-none hover:bg-[rgba(201,168,106,0.03)]">
                 <td className="border-b border-line-soft px-3.5 py-3.5 text-[13.5px]">
                   <span className="font-medium text-ink">{c.name}</span>

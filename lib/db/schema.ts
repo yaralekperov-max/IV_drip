@@ -113,6 +113,25 @@ export const payments = pgTable("payments", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** Оценка визита клиентом (операционные данные, не медданные). */
+export const visitReviews = pgTable(
+  "visit_reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    visitId: uuid("visit_id")
+      .notNull()
+      .references(() => visits.id, { onDelete: "cascade" }),
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    /** 1–5 */
+    rating: integer("rating").notNull(),
+    text: text("text"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("visit_review_uq").on(t.visitId)],
+);
+
 /** Персонал (врач/оператор/админ). Для отдельного входа в админку (роли) — Этап 6+. */
 export const staff = pgTable(
   "staff",

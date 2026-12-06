@@ -18,6 +18,7 @@ const NAV: { href: string; icon: string; label: string; badge?: number }[] = [
   { href: "/portal/payments", icon: "₽", label: "Платежи" },
   { href: "/portal/documents", icon: "▤", label: "Документы" },
   { href: "/portal/bonuses", icon: "★", label: "Бонусы" },
+  { href: "/portal/family", icon: "⚭", label: "Семья" },
   { href: "/portal/support", icon: "☎", label: "Поддержка" },
   { href: "/portal/profile", icon: "⚙", label: "Профиль" },
 ];
@@ -116,7 +117,7 @@ function ShellInner({ userName, children }: { userName?: string; children: React
 
       {/* content */}
       <main className="w-full max-w-[1020px] flex-grow px-5 pb-16 pt-5 md:ml-60 md:w-[calc(100%-240px)] md:px-10 md:pt-8">
-        <div className="mb-[18px] flex items-center gap-3.5 md:hidden">
+        <div className="no-print mb-[18px] flex items-center gap-3.5 md:hidden">
           <button className="text-2xl" onClick={() => setNavOpen(true)} aria-label="Меню">
             ☰
           </button>
@@ -143,7 +144,7 @@ function DemoStatebar() {
   }
 
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-line bg-panel px-3.5 py-2.5 text-[12px] text-ink-muted">
+    <div className="no-print mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-line bg-panel px-3.5 py-2.5 text-[12px] text-ink-muted">
       <b className="text-gold">Демо-состояния:</b>
       <StateBtn active={state === "filled"} onClick={() => setState("filled")}>
         Активный клиент

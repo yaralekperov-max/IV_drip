@@ -7,6 +7,7 @@ const LINKS = [
   { href: "#process", label: "Почему капельница" },
   { href: "#goals", label: "Что доставляем" },
   { href: "#safety", label: "Безопасность" },
+  { href: "#reviews", label: "Отзывы" },
   { href: "#b2b", label: "Компаниям" },
 ];
 

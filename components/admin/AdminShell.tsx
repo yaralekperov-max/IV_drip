@@ -24,6 +24,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
   const NAV = [
     { href: "/admin", icon: "▤", label: "Сводка" },
+    { href: "/admin/day", icon: "◴", label: "План дня" },
     { href: "/admin/requests", icon: "✦", label: "Заявки", badge: requestsCount },
     { href: "/admin/brigades", icon: "⚕", label: "Бригады" },
     { href: "/admin/clients", icon: "◷", label: "Клиенты" },
